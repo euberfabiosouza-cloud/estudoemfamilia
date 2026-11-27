@@ -26,7 +26,6 @@
   .pagina { max-width: 860px; margin: 0 auto; padding: 28px 20px 72px; }
 
   /* Topo */
-  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .marca { display: flex; align-items: center; gap: 10px; color: var(--teal); }
   .marca h1 { margin: 0; font: 600 18px/1.2 var(--sans); color: var(--ink); }
 
@@ -42,10 +41,21 @@
   }
   .mes-titulo option { font: 400 16px var(--sans); color: var(--ink); }
 
+  /* Abas */
+  .abas { display: flex; gap: 4px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+  .aba {
+    font: 600 16px var(--sans); background: none; border: 0; border-bottom: 3px solid transparent;
+    padding: 10px 16px; margin-bottom: -1px; color: var(--muted); cursor: pointer;
+  }
+  .aba:hover { color: var(--ink); }
+  .aba[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--amber); }
+
   /* Blocos */
   .bloco { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .painel > .bloco:first-child { margin-top: 24px; padding-top: 0; border-top: 0; }
   .bloco h2 { margin: 0; font: 500 26px/1.2 var(--serif); }
-  .bloco-cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .bloco-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+  .bloco-cab .btn { margin-left: auto; }
   .muted { color: var(--muted); font-size: 14px; }
   .ajuda { margin: 6px 0 16px; color: var(--muted); max-width: 60ch; }
   .vazio { color: var(--muted); margin: 8px 0; }
@@ -113,6 +123,7 @@
   @media (max-width: 560px) {
     .carimbo { flex-basis: 64px; }
     .c-dia { font-size: 28px; }
+    .aba { flex: 1; padding: 10px 8px; }
     .controles > .campo { flex: 1 1 130px; }
     .controles > .campo input, .controles > .campo select { width: 100%; }
   }
@@ -136,7 +147,6 @@
   .f-temas { list-style: none; margin: 0; padding: 0; }
   .f-temas li { margin-bottom: 6px; font-size: 11pt; font-weight: 500; }
   .f-cat { display: block; font-size: 8.5pt; font-weight: 400; color: #51666f; }
-
   .f-rodape { margin-top: 10px; font-size: 8.5pt; color: #51666f; text-align: right; }
   #folha a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; }
 
@@ -152,18 +162,12 @@
 <body>
 
 <div class="pagina">
-  <header class="topo">
-    <div class="marca">
-      <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-        <path d="M16 8c-3-2.2-7-2.6-11-2v17c4-.6 8-.2 11 2 3-2.2 7-2.6 11-2V6c-4-.6-8-.2-11 2z"/>
-        <path d="M16 8v17"/>
-      </svg>
-      <h1>Adoração em Família</h1>
-    </div>
-    <button id="exportar" type="button" class="btn sec" disabled title="Exporta o mês escolhido em PDF na horizontal">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
-      Exportar PDF
-    </button>
+  <header class="marca">
+    <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16 8c-3-2.2-7-2.6-11-2v17c4-.6 8-.2 11 2 3-2.2 7-2.6 11-2V6c-4-.6-8-.2-11 2z"/>
+      <path d="M16 8v17"/>
+    </svg>
+    <h1>Adoração em Família</h1>
   </header>
 
   <div class="mes-faixa">
@@ -171,47 +175,73 @@
     <select id="mes" class="mes-titulo"></select>
   </div>
 
-  <section class="bloco" aria-labelledby="tituloAgendados">
-    <div class="bloco-cab">
-      <h2 id="tituloAgendados">Agendado</h2>
-      <span id="contagem" class="muted"></span>
-    </div>
-    <div id="listaAgendados"></div>
-  </section>
+  <div class="abas" role="tablist" aria-label="Seções">
+    <button type="button" class="aba" role="tab" id="tab-ver" data-aba="ver"
+            aria-controls="painel-ver" aria-selected="true">Visualização</button>
+    <button type="button" class="aba" role="tab" id="tab-prog" data-aba="prog"
+            aria-controls="painel-prog" aria-selected="false" tabindex="-1">Programação</button>
+  </div>
 
-  <section class="bloco" aria-labelledby="tituloPlanejar">
-    <h2 id="tituloPlanejar">Planejar semanas</h2>
-    <p class="ajuda">Escolha o dia da semana e o horário. O site cria uma linha para cada semana do mês, e você escolhe os temas.</p>
-    <div class="controles">
-      <label class="campo">Dia da semana
-        <select id="dow">
-          <option value="0">Domingo</option><option value="1">Segunda</option>
-          <option value="2">Terça</option><option value="3">Quarta</option>
-          <option value="4">Quinta</option><option value="5">Sexta</option>
-          <option value="6">Sábado</option>
-        </select>
-      </label>
-      <label class="campo">Horário
-        <input type="time" id="hora" value="19:00">
-      </label>
-      <button id="gerar" type="button" class="btn">Gerar semanas</button>
-    </div>
-    <div id="linhas"></div>
-  </section>
+  <!-- Aba 1: Visualização -->
+  <div class="painel" id="painel-ver" role="tabpanel" aria-labelledby="tab-ver">
+    <section class="bloco" aria-labelledby="tituloVer">
+      <div class="bloco-cab">
+        <h2 id="tituloVer">Agendado</h2>
+        <span id="contagemVer" class="muted"></span>
+        <button id="exportar" type="button" class="btn sec" disabled title="Exporta o mês escolhido em PDF na horizontal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
+          Exportar PDF
+        </button>
+      </div>
+      <div id="listaVer"></div>
+    </section>
+  </div>
 
-  <section class="bloco" aria-labelledby="tituloAcesso">
-    <h2 id="tituloAcesso">Seu acesso</h2>
-    <div class="controles" style="margin-top:12px">
-      <label class="campo" id="campoNome" hidden>Nome
-        <select id="nome"></select>
-      </label>
-      <label class="campo">Senha
-        <input type="password" id="senha" autocomplete="current-password">
-      </label>
-      <button id="salvar" type="button" class="btn">Salvar planejamento</button>
-    </div>
-    <p id="msg" role="status" aria-live="polite"></p>
-  </section>
+  <!-- Aba 2: Programação -->
+  <div class="painel" id="painel-prog" role="tabpanel" aria-labelledby="tab-prog" hidden>
+    <section class="bloco" aria-labelledby="tituloPlanejar">
+      <h2 id="tituloPlanejar">Planejar semanas</h2>
+      <p class="ajuda">Escolha o dia da semana e o horário. O site cria uma linha para cada semana do mês, e você escolhe os temas.</p>
+      <div class="controles">
+        <label class="campo">Dia da semana
+          <select id="dow">
+            <option value="0">Domingo</option><option value="1">Segunda</option>
+            <option value="2">Terça</option><option value="3">Quarta</option>
+            <option value="4">Quinta</option><option value="5">Sexta</option>
+            <option value="6">Sábado</option>
+          </select>
+        </label>
+        <label class="campo">Horário
+          <input type="time" id="hora" value="19:00">
+        </label>
+        <button id="gerar" type="button" class="btn">Gerar semanas</button>
+      </div>
+      <div id="linhas"></div>
+    </section>
+
+    <section class="bloco" aria-labelledby="tituloAcesso">
+      <h2 id="tituloAcesso">Seu acesso</h2>
+      <div class="controles" style="margin-top:12px">
+        <label class="campo" id="campoNome" hidden>Nome
+          <select id="nome"></select>
+        </label>
+        <label class="campo">Senha
+          <input type="password" id="senha" autocomplete="current-password">
+        </label>
+        <button id="salvar" type="button" class="btn">Salvar planejamento</button>
+      </div>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="bloco" aria-labelledby="tituloProg">
+      <div class="bloco-cab">
+        <h2 id="tituloProg">Agendado</h2>
+        <span id="contagemProg" class="muted"></span>
+      </div>
+      <p class="ajuda">Cancelar libera o tema para ser escolhido de novo. É preciso preencher a senha em “Seu acesso”.</p>
+      <div id="listaProg"></div>
+    </section>
+  </div>
 </div>
 
 <!-- Folha usada só na impressão / PDF -->
@@ -246,6 +276,32 @@ function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+
+/* ---------- Abas ---------- */
+const ABAS = ['ver', 'prog'];
+
+function selecionarAba(id, foco) {
+  ABAS.forEach(a => {
+    const ativa = a === id;
+    const tab = $('tab-' + a);
+    tab.setAttribute('aria-selected', String(ativa));
+    tab.tabIndex = ativa ? 0 : -1;
+    $('painel-' + a).hidden = !ativa;
+  });
+  if (foco) $('tab-' + id).focus();
+}
+
+document.querySelectorAll('.aba').forEach(b => {
+  b.onclick = () => selecionarAba(b.dataset.aba);
+});
+
+document.querySelector('.abas').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const atual = ABAS.indexOf(document.activeElement.dataset.aba);
+  if (atual < 0) return;
+  e.preventDefault();
+  selecionarAba(ABAS[(atual + 1) % ABAS.length], true);
+});
 
 /* ---------- Mês, dia da semana, horário e login ---------- */
 (function popularMeses() {
@@ -343,17 +399,29 @@ function agruparAgenda() {
   return [...mapa.values()];
 }
 
-/* ---------- Lista de agendados ---------- */
+/* ---------- Listas de agendados (Visualização e Programação) ---------- */
 function renderAgendados() {
   const { nome } = mesAtual();
-  $('tituloAgendados').textContent = `Agendado em ${nome}`;
-  $('contagem').textContent = agenda.length === 1 ? '1 tema' : `${agenda.length} temas`;
+  const contagem = agenda.length === 1 ? '1 tema' : `${agenda.length} temas`;
+  ['Ver', 'Prog'].forEach(s => {
+    $('titulo' + s).textContent = `Agendado em ${nome}`;
+    $('contagem' + s).textContent = contagem;
+  });
   $('exportar').disabled = agenda.length === 0;
+  renderLista($('listaVer'), false);
+  renderLista($('listaProg'), true);
+}
 
-  const box = $('listaAgendados');
+function renderLista(box, editavel) {
   box.replaceChildren();
   if (!agenda.length) {
     box.append(el('p', 'vazio', 'Nenhum tema agendado neste mês ainda.'));
+    if (!editavel) {
+      const ir = el('button', 'add', 'Ir para a Programação');
+      ir.type = 'button';
+      ir.onclick = () => selecionarAba('prog', true);
+      box.append(ir);
+    }
     return;
   }
   agruparAgenda().forEach(g => {
@@ -375,12 +443,15 @@ function renderAgendados() {
       if (a.categoria) metas.append(el('span', null, a.categoria));
       if (a.por) metas.append(el('span', null, `Agendado por ${a.por}`));
       info.append(metas);
+      li.append(info);
 
-      const bt = el('button', 'ghost', 'Cancelar');
-      bt.type = 'button';
-      bt.setAttribute('aria-label', `Cancelar ${a.tema}`);
-      bt.onclick = () => cancelar(a);
-      li.append(info, bt);
+      if (editavel) {
+        const bt = el('button', 'ghost', 'Cancelar');
+        bt.type = 'button';
+        bt.setAttribute('aria-label', `Cancelar ${a.tema}`);
+        bt.onclick = () => cancelar(a);
+        li.append(bt);
+      }
       ul.append(li);
     });
     bloco.append(ul);
@@ -531,6 +602,7 @@ $('salvar').onclick = async () => {
 };
 
 async function cancelar(a) {
+  if (!$('senha').value) return msg('Preencha a senha em “Seu acesso” para cancelar.', 'erro');
   const dia = a.data.split('-').reverse().slice(0, 2).join('/');
   if (!confirm(`Cancelar "${a.tema}" em ${dia}? O tema volta a ficar disponível.`)) return;
   try {
