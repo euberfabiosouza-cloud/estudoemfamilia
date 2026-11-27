@@ -4,39 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adoração em Família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400..700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; color: #1f2937; }
-  main { max-width: 720px; margin: 0 auto; padding: 16px; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px;
-          box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-  label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
-  input, select, button { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #d1d5db; }
-  button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
-  button.sec { background: #e5e7eb; color: #1f2937; }
-  a { color: #2563eb; }
-  .semana { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-  .topo { display: flex; gap: 8px; margin-bottom: 8px; }
-  .topo .data { width: 160px; }
-  .topo .hora { width: 120px; }
-  .aviso { font-size: 12px; color: #92400e; margin-bottom: 8px; }
-  .aviso:empty { display: none; }
+  :root {
+    --bg: #EDF2EF; --ink: #1B2B34; --muted: #5B6E77;
+    --teal: #1F5C6B; --teal-d: #154653; --amber: #E6A23C;
+    --sage: #DCE8E2; --line: #CFDAD5; --danger: #A3362E;
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .pagina { max-width: 860px; margin: 0 auto; padding: 28px 20px 72px; }
+
+  /* Topo */
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .marca { display: flex; align-items: center; gap: 10px; color: var(--teal); }
+  .marca h1 { margin: 0; font: 600 18px/1.2 var(--sans); color: var(--ink); }
+
+  /* Mês como título */
+  .mes-faixa { margin: 28px 0 8px; }
+  .mes-titulo {
+    appearance: none; -webkit-appearance: none;
+    border: 0; border-radius: 0; background-color: transparent;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F5C6B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 2px center; background-size: 26px;
+    font-family: var(--serif); font-size: clamp(34px, 7vw, 56px); font-weight: 500; line-height: 1.1;
+    color: var(--ink); padding: 0 40px 0 0; min-height: 0; cursor: pointer; max-width: 100%;
+  }
+
+  /* Blocos */
+  .bloco { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .bloco h2 { margin: 0; font: 500 26px/1.2 var(--serif); }
+  .bloco-cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .ajuda { margin: 6px 0 16px; color: var(--muted); max-width: 60ch; }
+  .vazio { color: var(--muted); margin: 8px 0; }
+
+  /* Campos e botões */
+  input, select {
+    font: inherit; font-size: 15px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-height: 42px;
+  }
+  .controles { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .btn {
+    font: 600 15px var(--sans); display: inline-flex; align-items: center; gap: 8px;
+    min-height: 42px; padding: 0 18px; border-radius: 10px;
+    border: 1px solid var(--teal); background: var(--teal); color: #fff;
+    cursor: pointer; transition: background .15s;
+  }
+  .btn:not(:disabled):hover { background: var(--teal-d); }
+  .btn.sec { background: transparent; color: var(--teal); }
+  .btn.sec:not(:disabled):hover { background: var(--sage); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ghost { font: 600 14px var(--sans); background: none; border: 0; color: var(--danger);
+           padding: 6px 8px; cursor: pointer; border-radius: 6px; white-space: nowrap; }
+  .ghost:hover { text-decoration: underline; }
+  .add { font: 600 14px var(--sans); background: none; border: 0; color: var(--teal);
+         padding: 6px 0; cursor: pointer; }
+  .add:hover { text-decoration: underline; }
+
+  /* Semana e carimbo de data */
+  .semana { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .semana:first-child { border-top: 0; }
+  .carimbo {
+    flex: 0 0 78px; align-self: flex-start; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 6px 8px; background: var(--teal); color: #fff; border-radius: 12px; text-align: center;
+  }
+  .c-dia { font: 600 34px/1 var(--serif); }
+  .c-sem { margin-top: 4px; font-size: 13px; font-weight: 500; }
+  .c-hora { margin-top: 8px; padding-top: 6px; width: 100%; border-top: 2px solid var(--amber);
+            font-size: 13px; font-weight: 600; }
+  .carimbo.rascunho { background: transparent; color: var(--teal); border: 2px dashed var(--teal); }
+
+  /* Agendados */
+  .lista { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+  .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 6px 0; }
+  .item + .item { border-top: 1px dashed var(--line); }
+  .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tema-nome { font-weight: 600; overflow-wrap: anywhere; }
+  a.tema-nome { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .metas { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--muted); }
+
+  /* Planejamento */
+  .corpo { flex: 1; min-width: 0; }
+  .ajuste { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .aviso { margin: 0 0 10px; font-size: 13px; color: #8A5A12; background: #FBEFD6;
+           border-radius: 8px; padding: 6px 10px; }
   .tema-item { display: flex; gap: 8px; margin-bottom: 8px; }
   .tema-item select { flex: 1; min-width: 0; }
-  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-          padding: 8px 0; border-bottom: 1px solid #eee; }
-  #msg { margin: 8px 0 0; font-weight: 600; }
-  #msg.erro { color: #b91c1c; } #msg.ok { color: #15803d; }
+  .rem { min-width: 42px; padding: 0; justify-content: center; }
+
+  /* Mensagem */
+  #msg { font-weight: 600; min-height: 1.5em; margin: 12px 0 0; }
+  #msg.ok { color: #1E6B45; }
+  #msg.erro { color: var(--danger); }
+
+  @media (max-width: 560px) {
+    .carimbo { flex-basis: 64px; }
+    .c-dia { font-size: 28px; }
+    .controles > .campo { flex: 1 1 130px; }
+    .controles > .campo input, .controles > .campo select { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* Folha de impressão (A4 horizontal) */
+  #folha { display: none; font-family: var(--sans); color: #14232b; }
+  .f-topo { display: flex; justify-content: space-between; align-items: flex-end;
+            border-bottom: 3px solid var(--teal); padding-bottom: 8px; margin-bottom: 12px; }
+  .f-marca { margin: 0; font-weight: 600; font-size: 11pt; color: var(--teal); }
+  .f-mes { margin: 0; font: 500 30pt/1 var(--serif); }
+  .f-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .f-tabela thead { display: table-header-group; }
+  .f-tabela th { background: var(--teal); color: #fff; text-align: left; font-size: 10pt;
+                 font-weight: 600; padding: 6px 10px; }
+  .f-tabela td { vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #aebdb6; }
+  .f-tabela tr { break-inside: avoid; }
+  .f-sem { font-size: 10pt; color: #4a5e67; }
+  .f-dia { font: 600 22pt/1.1 var(--serif); }
+  td.f-hora { font-weight: 600; font-size: 12pt; }
+  .f-temas { list-style: none; margin: 0; padding: 0; }
+  .f-temas li { margin-bottom: 6px; font-size: 11pt; font-weight: 500; }
+  .f-cat { display: block; font-size: 8.5pt; font-weight: 400; color: #51666f; }
+  td.f-notas { border-left: 1px dashed #aebdb6; }
+  .f-rodape { margin-top: 10px; font-size: 8.5pt; color: #51666f; text-align: right; }
+  #folha a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 12mm 14mm; }
+    html, body { background: #fff !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pagina { display: none !important; }
+    #folha { display: block; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Adoração em Família</h1>
 
-  <section class="card">
-    <div class="row">
-      <label>Mês <select id="mes"></select></label>
-      <label>Dia da semana
+<div class="pagina">
+  <header class="topo">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 8c-3-2.2-7-2.6-11-2v17c4-.6 8-.2 11 2 3-2.2 7-2.6 11-2V6c-4-.6-8-.2-11 2z"/>
+        <path d="M16 8v17"/>
+      </svg>
+      <h1>Adoração em Família</h1>
+    </div>
+    <button id="exportar" type="button" class="btn sec" disabled title="Exporta o mês escolhido em PDF na horizontal">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
+      Exportar PDF
+    </button>
+  </header>
+
+  <div class="mes-faixa">
+    <label class="sr" for="mes">Mês</label>
+    <select id="mes" class="mes-titulo"></select>
+  </div>
+
+  <section class="bloco" aria-labelledby="tituloAgendados">
+    <div class="bloco-cab">
+      <h2 id="tituloAgendados">Agendado</h2>
+      <span id="contagem" class="muted"></span>
+    </div>
+    <div id="listaAgendados"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="tituloPlanejar">
+    <h2 id="tituloPlanejar">Planejar semanas</h2>
+    <p class="ajuda">Escolha o dia da semana e o horário. O site cria uma linha para cada semana do mês, e você escolhe os temas.</p>
+    <div class="controles">
+      <label class="campo">Dia da semana
         <select id="dow">
           <option value="0">Domingo</option><option value="1">Segunda</option>
           <option value="2">Terça</option><option value="3">Quarta</option>
@@ -44,136 +190,260 @@
           <option value="6">Sábado</option>
         </select>
       </label>
-      <label>Horário <input type="time" id="hora" value="19:00"></label>
-      <button id="gerar">Gerar semanas</button>
+      <label class="campo">Horário
+        <input type="time" id="hora" value="19:00">
+      </label>
+      <button id="gerar" type="button" class="btn">Gerar semanas</button>
     </div>
+    <div id="linhas"></div>
   </section>
 
-  <section class="card" id="agendados" hidden>
-    <h3>Já agendados neste mês</h3>
-    <div id="listaAgendados"></div>
+  <section class="bloco" aria-labelledby="tituloAcesso">
+    <h2 id="tituloAcesso">Seu acesso</h2>
+    <div class="controles" style="margin-top:12px">
+      <label class="campo" id="campoNome" hidden>Nome
+        <select id="nome"></select>
+      </label>
+      <label class="campo">Senha
+        <input type="password" id="senha" autocomplete="current-password">
+      </label>
+      <button id="salvar" type="button" class="btn">Salvar planejamento</button>
+    </div>
+    <p id="msg" role="status" aria-live="polite"></p>
   </section>
+</div>
 
-  <section class="card">
-    <h3>Planejar</h3>
-    <div id="linhas"><p>Escolha o dia e o horário e clique em “Gerar semanas”.</p></div>
-  </section>
-
-  <section class="card">
-    <label>Senha da família <input type="password" id="senha"></label>
-    <p><button id="salvar">Salvar planejamento</button></p>
-    <p id="msg"></p>
-  </section>
-</main>
+<!-- Folha usada só na impressão / PDF -->
+<section id="folha" aria-hidden="true">
+  <header class="f-topo">
+    <p class="f-marca">Adoração em Família</p>
+    <h2 id="folhaMes" class="f-mes"></h2>
+  </header>
+  <table class="f-tabela">
+    <colgroup><col style="width:20%"><col style="width:10%"><col style="width:46%"><col style="width:24%"></colgroup>
+    <thead><tr><th>Data</th><th>Horário</th><th>Temas</th><th>Anotações</th></tr></thead>
+    <tbody id="folhaCorpo"></tbody>
+  </table>
+  <p class="f-rodape" id="folhaRodape"></p>
+</section>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxfQteD2kAdPvICgy8gi9Ne5pkLONtkQyOtxAJ7kv1lvyR5pb7-h1omFknbu8UcpAZ-nQ/exec';
+
 const $ = id => document.getElementById(id);
-let temas = [], agenda = [];
+const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const DIAS_CURTOS = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pad = n => String(n).padStart(2, '0');
 
-// Lista suspensa de meses: mês atual + 11 seguintes
-(function popularMeses() {
-  const hoje = new Date();
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
-    const valor = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    let nome = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
-    $('mes').append(new Option(nome, valor));
-  }
-})();
+let temas = [], agenda = [], usuarios = [];
 
-$('senha').value = localStorage.getItem('senha') || '';
-
-function msg(t, erro) { $('msg').textContent = t; $('msg').className = erro ? 'erro' : 'ok'; }
-
-function fmt(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('pt-BR',
-    { weekday: 'long', day: '2-digit', month: '2-digit' });
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
 }
 
+/* ---------- Mês, dia da semana, horário e login ---------- */
+(function popularMeses() {
+  const hoje = new Date();
+  for (let i = -1; i < 12; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
+    $('mes').append(new Option(
+      `${cap(MESES[d.getMonth()])} de ${d.getFullYear()}`,
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}`));
+  }
+  $('mes').value = `${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}`;
+})();
+
+$('dow').value  = localStorage.getItem('dow')  ?? $('dow').value;
+$('hora').value = localStorage.getItem('hora') ?? $('hora').value;
+$('senha').value = localStorage.getItem('senha') || '';
+$('dow').onchange  = () => localStorage.setItem('dow', $('dow').value);
+$('hora').onchange = () => localStorage.setItem('hora', $('hora').value);
+
+function mesAtual() {
+  const [y, m] = $('mes').value.split('-').map(Number);
+  return { y, m, nome: MESES[m - 1] };
+}
+
+function fmtHora(h) {
+  if (!h) return '';
+  const [hh, mm] = h.split(':');
+  return mm && mm !== '00' ? `${+hh}h${mm}` : `${+hh}h`;
+}
+
+function msg(texto, tipo) {
+  $('msg').textContent = texto;
+  $('msg').className = tipo || '';
+}
+
+function popularUsuarios() {
+  const sel = $('nome');
+  const atual = sel.value || localStorage.getItem('nome');
+  sel.replaceChildren();
+  usuarios.forEach(n => sel.append(new Option(n, n)));
+  if (usuarios.includes(atual)) sel.value = atual;
+  $('campoNome').hidden = usuarios.length === 0;
+}
+
+/* ---------- Carimbo de data ---------- */
+function carimbo(iso, hora, rascunho) {
+  const c = el('div', 'carimbo' + (rascunho ? ' rascunho' : ''));
+  c.append(el('span', 'c-dia'), el('span', 'c-sem'), el('span', 'c-hora'));
+  pintarCarimbo(c, iso, hora);
+  return c;
+}
+
+function pintarCarimbo(c, iso, hora) {
+  if (!iso) {
+    c.querySelector('.c-dia').textContent = '--';
+    c.querySelector('.c-sem').textContent = '';
+  } else {
+    const [y, m, d] = iso.split('-').map(Number);
+    c.querySelector('.c-dia').textContent = pad(d);
+    c.querySelector('.c-sem').textContent = DIAS_CURTOS[new Date(y, m - 1, d).getDay()];
+  }
+  c.querySelector('.c-hora').textContent = hora ? fmtHora(hora) : '--';
+}
+
+/* ---------- Dados ---------- */
 async function carregar() {
   try {
     const r = await fetch(`${API}?mes=${$('mes').value}`);
     const d = await r.json();
-    temas = d.temas; agenda = d.agenda;
+    temas = d.temas || [];
+    agenda = d.agenda || [];
+    usuarios = d.usuarios || [];
+    popularUsuarios();
     renderAgendados();
     atualizarDropdowns();
-  } catch (e) { msg('Não consegui carregar a planilha.', true); }
+  } catch (e) {
+    msg('Não consegui carregar a planilha. Atualize a página e tente de novo.', 'erro');
+  }
 }
 
-function renderAgendados() {
-  const box = $('listaAgendados');
-  box.innerHTML = '';
-  $('agendados').hidden = agenda.length === 0;
-  agenda
+function linkDoTema(nome) {
+  const t = temas.find(x => x.tema === nome);
+  return t && /^https?:\/\//.test(t.link) ? t.link : '';
+}
+
+function agruparAgenda() {
+  const mapa = new Map();
+  [...agenda]
     .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
     .forEach(a => {
-      const div = document.createElement('div');
-      div.className = 'item';
-      const span = document.createElement('span');
-      span.append(`${fmt(a.data)} às ${a.hora} — `);
-      const t = temas.find(x => x.tema === a.tema);
-      if (t && /^https?:\/\//.test(t.link)) {
-        const lk = document.createElement('a');
-        lk.href = t.link; lk.target = '_blank'; lk.rel = 'noopener';
-        lk.textContent = a.tema;
-        span.append(lk);
-      } else {
-        span.append(a.tema);
-      }
-      const bt = document.createElement('button');
-      bt.className = 'sec'; bt.textContent = 'Cancelar';
-      bt.onclick = () => cancelar(a);
-      div.append(span, bt);
-      box.append(div);
+      const k = a.data + '|' + a.hora;
+      if (!mapa.has(k)) mapa.set(k, { data: a.data, hora: a.hora, itens: [] });
+      mapa.get(k).itens.push(a);
     });
+  return [...mapa.values()];
 }
 
-function criarSemana(data, hora, existentes) {
-  const div = document.createElement('div');
-  div.className = 'semana';
-  div.innerHTML = `
-    <div class="topo">
-      <input type="date" class="data" value="${data}">
-      <input type="time" class="hora" value="${hora}">
-    </div>
-    <div class="aviso"></div>
-    <div class="temas"></div>
-    <button type="button" class="sec add">+ Adicionar outro tema</button>`;
-  if (existentes) {
-    div.querySelector('.aviso').textContent =
-      `Este dia já tem ${existentes} tema(s) agendado(s). Os novos serão acrescentados.`;
+/* ---------- Lista de agendados ---------- */
+function renderAgendados() {
+  const { nome } = mesAtual();
+  $('tituloAgendados').textContent = `Agendado em ${nome}`;
+  $('contagem').textContent = agenda.length === 1 ? '1 tema' : `${agenda.length} temas`;
+  $('exportar').disabled = agenda.length === 0;
+
+  const box = $('listaAgendados');
+  box.replaceChildren();
+  if (!agenda.length) {
+    box.append(el('p', 'vazio', 'Nenhum tema agendado neste mês ainda.'));
+    return;
   }
-  adicionarTema(div, false);
-  return div;
+  agruparAgenda().forEach(g => {
+    const bloco = el('div', 'semana');
+    bloco.append(carimbo(g.data, g.hora, false));
+    const ul = el('ul', 'lista');
+    g.itens.forEach(a => {
+      const li = el('li', 'item');
+      const info = el('div', 'info');
+      const url = linkDoTema(a.tema);
+      if (url) {
+        const lk = el('a', 'tema-nome', a.tema);
+        lk.href = url; lk.target = '_blank'; lk.rel = 'noopener';
+        info.append(lk);
+      } else {
+        info.append(el('span', 'tema-nome', a.tema));
+      }
+      const metas = el('div', 'metas');
+      if (a.categoria) metas.append(el('span', null, a.categoria));
+      if (a.por) metas.append(el('span', null, `Agendado por ${a.por}`));
+      info.append(metas);
+
+      const bt = el('button', 'ghost', 'Cancelar');
+      bt.type = 'button';
+      bt.setAttribute('aria-label', `Cancelar ${a.tema}`);
+      bt.onclick = () => cancelar(a);
+      li.append(info, bt);
+      ul.append(li);
+    });
+    bloco.append(ul);
+    box.append(bloco);
+  });
 }
 
-function adicionarTema(semana, removivel) {
-  const item = document.createElement('div');
-  item.className = 'tema-item';
-  const sel = document.createElement('select');
-  sel.className = 'tema';
+/* ---------- Planejamento ---------- */
+function criarSemana(iso, hora, existentes) {
+  const bloco = el('div', 'semana');
+  const c = carimbo(iso, hora, true);
+
+  const corpo = el('div', 'corpo');
+  const ajuste = el('div', 'ajuste');
+  const inData = el('input', 'in-data');
+  inData.type = 'date'; inData.value = iso; inData.setAttribute('aria-label', 'Data');
+  const inHora = el('input', 'in-hora');
+  inHora.type = 'time'; inHora.value = hora; inHora.setAttribute('aria-label', 'Horário');
+  const repintar = () => pintarCarimbo(c, inData.value, inHora.value);
+  inData.oninput = repintar; inHora.oninput = repintar;
+  ajuste.append(inData, inHora);
+  corpo.append(ajuste);
+
+  if (existentes) {
+    corpo.append(el('p', 'aviso',
+      `Este dia já tem ${existentes} tema(s) agendado(s). Os novos serão acrescentados.`));
+  }
+
+  const lista = el('div', 'temas');
+  corpo.append(lista);
+  const add = el('button', 'add', '+ Adicionar outro tema');
+  add.type = 'button';
+  corpo.append(add);
+
+  bloco.append(c, corpo);
+  adicionarTema(lista, false);
+  return bloco;
+}
+
+function adicionarTema(lista, removivel) {
+  const item = el('div', 'tema-item');
+  const sel = el('select', 'tema');
+  sel.setAttribute('aria-label', 'Tema');
   item.append(sel);
   if (removivel) {
-    const bt = document.createElement('button');
-    bt.type = 'button'; bt.className = 'sec rem';
-    bt.textContent = '✕'; bt.title = 'Remover tema';
+    const bt = el('button', 'btn sec rem', '✕');
+    bt.type = 'button';
+    bt.title = 'Remover tema';
+    bt.setAttribute('aria-label', 'Remover tema');
     bt.onclick = () => { item.remove(); atualizarDropdowns(); };
     item.append(bt);
   }
-  semana.querySelector('.temas').append(item);
+  lista.append(item);
 }
 
 $('gerar').onclick = () => {
-  const [y, m] = $('mes').value.split('-').map(Number);
+  const { y, m } = mesAtual();
   const dow = +$('dow').value;
   const box = $('linhas');
-  box.innerHTML = '';
-  for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+  box.replaceChildren();
+  const total = new Date(y, m, 0).getDate();
+  for (let d = 1; d <= total; d++) {
     if (new Date(y, m - 1, d).getDay() !== dow) continue;
-    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const iso = `${y}-${pad(m)}-${pad(d)}`;
     const existentes = agenda.filter(a => a.data === iso).length;
     box.append(criarSemana(iso, $('hora').value, existentes));
   }
@@ -181,11 +451,11 @@ $('gerar').onclick = () => {
 };
 
 function atualizarDropdowns() {
-  const selects = [...document.querySelectorAll('.tema')];
+  const selects = [...document.querySelectorAll('#linhas .tema')];
   const escolhidos = new Set(selects.map(s => s.value).filter(Boolean));
   selects.forEach(s => {
     const atual = s.value;
-    s.innerHTML = '<option value="">— escolha o tema —</option>';
+    s.replaceChildren(new Option('Escolha um tema', ''));
     const grupos = {};
     temas
       .filter(t => t.disponivel && (!escolhidos.has(t.tema) || t.tema === atual))
@@ -207,51 +477,121 @@ $('linhas').addEventListener('change', e => {
 $('linhas').addEventListener('click', e => {
   const bt = e.target.closest('.add');
   if (!bt) return;
-  adicionarTema(bt.closest('.semana'), true);
+  adicionarTema(bt.closest('.corpo').querySelector('.temas'), true);
   atualizarDropdowns();
 });
 
+/* ---------- Salvar e cancelar ---------- */
 async function enviar(corpo) {
+  const dados = { ...corpo, senha: $('senha').value };
+  if (usuarios.length) dados.nome = $('nome').value;
   const r = await fetch(API, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
-    body: JSON.stringify({ ...corpo, senha: $('senha').value })
+    body: JSON.stringify(dados)
   });
   return r.json();
 }
 
+function lembrarLogin() {
+  if (usuarios.length) localStorage.setItem('nome', $('nome').value);
+  localStorage.setItem('senha', $('senha').value);
+}
+
 $('salvar').onclick = async () => {
   const itens = [];
-  document.querySelectorAll('.semana').forEach(s => {
-    const data = s.querySelector('.data').value;
-    const hora = s.querySelector('.hora').value;
+  document.querySelectorAll('#linhas .semana').forEach(s => {
+    const data = s.querySelector('.in-data').value;
+    const hora = s.querySelector('.in-hora').value;
     s.querySelectorAll('.tema').forEach(sel => {
       if (sel.value) itens.push({ data, hora, tema: sel.value });
     });
   });
-  if (!itens.length) return msg('Escolha ao menos um tema.', true);
-  if (itens.some(i => !i.data || !i.hora)) return msg('Preencha data e horário.', true);
-  localStorage.setItem('senha', $('senha').value);
+  if (!itens.length) return msg('Escolha ao menos um tema.', 'erro');
+  if (itens.some(i => !i.data || !i.hora)) return msg('Preencha a data e o horário de cada semana.', 'erro');
+
+  $('salvar').disabled = true;
   msg('Salvando...');
-  const d = await enviar({ acao: 'agendar', itens });
-  if (d.ok) {
-    msg('Planejamento salvo!');
-    $('linhas').innerHTML = '';
+  try {
+    const d = await enviar({ acao: 'agendar', itens });
+    if (d.ok) {
+      lembrarLogin();
+      msg('Planejamento salvo.', 'ok');
+      $('linhas').replaceChildren();
+    } else {
+      msg(d.erro, 'erro');
+    }
     await carregar();
-  } else {
-    msg(d.erro, true);
-    await carregar();
+  } catch (e) {
+    msg('Não consegui salvar. Verifique a conexão e tente de novo.', 'erro');
+  } finally {
+    $('salvar').disabled = false;
   }
 };
 
 async function cancelar(a) {
-  if (!confirm(`Cancelar "${a.tema}" em ${fmt(a.data)}? O tema voltará a ficar disponível.`)) return;
-  const d = await enviar({ acao: 'cancelar', data: a.data, tema: a.tema });
-  if (d.ok) { msg('Cancelado.'); await carregar(); } else msg(d.erro, true);
+  const dia = a.data.split('-').reverse().slice(0, 2).join('/');
+  if (!confirm(`Cancelar "${a.tema}" em ${dia}? O tema volta a ficar disponível.`)) return;
+  try {
+    const d = await enviar({ acao: 'cancelar', data: a.data, tema: a.tema });
+    if (d.ok) { lembrarLogin(); msg('Agendamento cancelado.', 'ok'); await carregar(); }
+    else msg(d.erro, 'erro');
+  } catch (e) {
+    msg('Não consegui cancelar. Verifique a conexão e tente de novo.', 'erro');
+  }
 }
 
+/* ---------- Exportar PDF (A4 horizontal) ---------- */
+function montarFolha() {
+  const { y, nome } = mesAtual();
+  $('folhaMes').textContent = `${cap(nome)} de ${y}`;
+  $('folhaRodape').textContent = `Gerado em ${new Date().toLocaleDateString('pt-BR')}`;
+  const tb = $('folhaCorpo');
+  tb.replaceChildren();
+  agruparAgenda().forEach(g => {
+    const [yy, mm, dd] = g.data.split('-').map(Number);
+    const dow = new Date(yy, mm - 1, dd).getDay();
+    const tr = el('tr');
+
+    const tdData = el('td');
+    tdData.append(el('div', 'f-sem', cap(DIAS[dow])), el('div', 'f-dia', `${pad(dd)}/${pad(mm)}`));
+
+    const tdHora = el('td', 'f-hora', fmtHora(g.hora));
+
+    const tdTemas = el('td');
+    const ul = el('ul', 'f-temas');
+    g.itens.forEach(a => {
+      const li = el('li');
+      const url = linkDoTema(a.tema);
+      if (url) {
+        const lk = el('a', null, a.tema);
+        lk.href = url;
+        li.append(lk);
+      } else {
+        li.append(a.tema);
+      }
+      if (a.categoria) li.append(el('span', 'f-cat', a.categoria));
+      ul.append(li);
+    });
+    tdTemas.append(ul);
+
+    tr.append(tdData, tdHora, tdTemas, el('td', 'f-notas'));
+    tb.append(tr);
+  });
+}
+
+$('exportar').onclick = () => {
+  montarFolha();
+  const tituloOriginal = document.title;
+  document.title = `Adoracao-em-Familia-${$('mes').value}`; // nome sugerido para o PDF
+  window.addEventListener('afterprint', () => { document.title = tituloOriginal; }, { once: true });
+  window.print();
+};
+
+/* ---------- Início ---------- */
 $('mes').onchange = () => {
-  $('linhas').innerHTML = '<p>Escolha o dia e o horário e clique em “Gerar semanas”.</p>';
+  $('linhas').replaceChildren();
+  msg('');
   carregar();
 };
 carregar();
