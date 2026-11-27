@@ -14,12 +14,19 @@
   input, select, button { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #d1d5db; }
   button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
   button.sec { background: #e5e7eb; color: #1f2937; }
-  .linha { display: grid; grid-template-columns: 150px 110px 1fr; gap: 8px; margin-bottom: 8px; }
-  .item { display: flex; justify-content: space-between; align-items: center;
+  a { color: #2563eb; }
+  .semana { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .topo { display: flex; gap: 8px; margin-bottom: 8px; }
+  .topo .data { width: 160px; }
+  .topo .hora { width: 120px; }
+  .aviso { font-size: 12px; color: #92400e; margin-bottom: 8px; }
+  .aviso:empty { display: none; }
+  .tema-item { display: flex; gap: 8px; margin-bottom: 8px; }
+  .tema-item select { flex: 1; min-width: 0; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px;
           padding: 8px 0; border-bottom: 1px solid #eee; }
   #msg { margin: 8px 0 0; font-weight: 600; }
   #msg.erro { color: #b91c1c; } #msg.ok { color: #15803d; }
-  @media (max-width: 560px) { .linha { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -28,7 +35,7 @@
 
   <section class="card">
     <div class="row">
-      <label>Mês <input type="month" id="mes"></label>
+      <label>Mês <select id="mes"></select></label>
       <label>Dia da semana
         <select id="dow">
           <option value="0">Domingo</option><option value="1">Segunda</option>
@@ -64,8 +71,18 @@ const API = 'https://script.google.com/macros/s/AKfycbxfQteD2kAdPvICgy8gi9Ne5pkL
 const $ = id => document.getElementById(id);
 let temas = [], agenda = [];
 
-const h = new Date();
-$('mes').value = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`;
+// Lista suspensa de meses: mês atual + 11 seguintes
+(function popularMeses() {
+  const hoje = new Date();
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
+    const valor = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    let nome = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    $('mes').append(new Option(nome, valor));
+  }
+})();
+
 $('senha').value = localStorage.getItem('senha') || '';
 
 function msg(t, erro) { $('msg').textContent = t; $('msg').className = erro ? 'erro' : 'ok'; }
@@ -90,26 +107,63 @@ function renderAgendados() {
   const box = $('listaAgendados');
   box.innerHTML = '';
   $('agendados').hidden = agenda.length === 0;
-  agenda.sort((a, b) => a.data.localeCompare(b.data)).forEach(a => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    const span = document.createElement('span');
-    span.textContent = `${fmt(a.data)} às ${a.hora} — ${a.tema}`;
-    const bt = document.createElement('button');
-    bt.className = 'sec'; bt.textContent = 'Cancelar';
-    bt.onclick = () => cancelar(a);
-    div.append(span, bt);
-    box.append(div);
-  });
+  agenda
+    .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
+    .forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      const span = document.createElement('span');
+      span.append(`${fmt(a.data)} às ${a.hora} — `);
+      const t = temas.find(x => x.tema === a.tema);
+      if (t && /^https?:\/\//.test(t.link)) {
+        const lk = document.createElement('a');
+        lk.href = t.link; lk.target = '_blank'; lk.rel = 'noopener';
+        lk.textContent = a.tema;
+        span.append(lk);
+      } else {
+        span.append(a.tema);
+      }
+      const bt = document.createElement('button');
+      bt.className = 'sec'; bt.textContent = 'Cancelar';
+      bt.onclick = () => cancelar(a);
+      div.append(span, bt);
+      box.append(div);
+    });
 }
 
-function criarLinha(data, hora) {
+function criarSemana(data, hora, existentes) {
   const div = document.createElement('div');
-  div.className = 'linha';
-  div.innerHTML = `<input type="date" class="data" value="${data}">
-                   <input type="time" class="hora" value="${hora}">
-                   <select class="tema"></select>`;
+  div.className = 'semana';
+  div.innerHTML = `
+    <div class="topo">
+      <input type="date" class="data" value="${data}">
+      <input type="time" class="hora" value="${hora}">
+    </div>
+    <div class="aviso"></div>
+    <div class="temas"></div>
+    <button type="button" class="sec add">+ Adicionar outro tema</button>`;
+  if (existentes) {
+    div.querySelector('.aviso').textContent =
+      `Este dia já tem ${existentes} tema(s) agendado(s). Os novos serão acrescentados.`;
+  }
+  adicionarTema(div, false);
   return div;
+}
+
+function adicionarTema(semana, removivel) {
+  const item = document.createElement('div');
+  item.className = 'tema-item';
+  const sel = document.createElement('select');
+  sel.className = 'tema';
+  item.append(sel);
+  if (removivel) {
+    const bt = document.createElement('button');
+    bt.type = 'button'; bt.className = 'sec rem';
+    bt.textContent = '✕'; bt.title = 'Remover tema';
+    bt.onclick = () => { item.remove(); atualizarDropdowns(); };
+    item.append(bt);
+  }
+  semana.querySelector('.temas').append(item);
 }
 
 $('gerar').onclick = () => {
@@ -120,10 +174,9 @@ $('gerar').onclick = () => {
   for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
     if (new Date(y, m - 1, d).getDay() !== dow) continue;
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    if (agenda.some(a => a.data === iso)) continue;
-    box.append(criarLinha(iso, $('hora').value));
+    const existentes = agenda.filter(a => a.data === iso).length;
+    box.append(criarSemana(iso, $('hora').value, existentes));
   }
-  if (!box.children.length) box.innerHTML = '<p>Todas as semanas desse dia já estão agendadas.</p>';
   atualizarDropdowns();
 };
 
@@ -146,8 +199,16 @@ function atualizarDropdowns() {
     s.value = atual;
   });
 }
+
 $('linhas').addEventListener('change', e => {
   if (e.target.classList.contains('tema')) atualizarDropdowns();
+});
+
+$('linhas').addEventListener('click', e => {
+  const bt = e.target.closest('.add');
+  if (!bt) return;
+  adicionarTema(bt.closest('.semana'), true);
+  atualizarDropdowns();
 });
 
 async function enviar(corpo) {
@@ -160,18 +221,27 @@ async function enviar(corpo) {
 }
 
 $('salvar').onclick = async () => {
-  const itens = [...document.querySelectorAll('.linha')].map(l => ({
-    data: l.querySelector('.data').value,
-    hora: l.querySelector('.hora').value,
-    tema: l.querySelector('.tema').value
-  })).filter(i => i.tema);
+  const itens = [];
+  document.querySelectorAll('.semana').forEach(s => {
+    const data = s.querySelector('.data').value;
+    const hora = s.querySelector('.hora').value;
+    s.querySelectorAll('.tema').forEach(sel => {
+      if (sel.value) itens.push({ data, hora, tema: sel.value });
+    });
+  });
   if (!itens.length) return msg('Escolha ao menos um tema.', true);
   if (itens.some(i => !i.data || !i.hora)) return msg('Preencha data e horário.', true);
   localStorage.setItem('senha', $('senha').value);
   msg('Salvando...');
   const d = await enviar({ acao: 'agendar', itens });
-  if (d.ok) { msg('Planejamento salvo!'); $('linhas').innerHTML = ''; await carregar(); }
-  else { msg(d.erro, true); await carregar(); }
+  if (d.ok) {
+    msg('Planejamento salvo!');
+    $('linhas').innerHTML = '';
+    await carregar();
+  } else {
+    msg(d.erro, true);
+    await carregar();
+  }
 };
 
 async function cancelar(a) {
@@ -180,7 +250,10 @@ async function cancelar(a) {
   if (d.ok) { msg('Cancelado.'); await carregar(); } else msg(d.erro, true);
 }
 
-$('mes').onchange = carregar;
+$('mes').onchange = () => {
+  $('linhas').innerHTML = '<p>Escolha o dia e o horário e clique em “Gerar semanas”.</p>';
+  carregar();
+};
 carregar();
 </script>
 </body>
